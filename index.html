@@ -1,4 +1,4 @@
-<!doctype html> 
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <style>
 :root{
   --ink:#161616; --ink-2:#383838; --muted:#6a6a6a;
@@ -69,6 +70,8 @@ blockquote{margin:1.5rem 0;padding:.5rem 0 .5rem 1.25rem;border-left:3px solid v
   radial-gradient(60rem 30rem at 85% -20%,rgba(14,92,67,.10),transparent 60%),
   radial-gradient(45rem 28rem at -15% 120%,rgba(166,124,0,.08),transparent 60%);pointer-events:none}
 .hero .wrap{position:relative;max-width:54rem}
+.hero-banner { margin-top: 2rem; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); border: 1px solid var(--line); }
+.hero-banner img { width: 100%; height: auto; max-height: 450px; object-fit: cover; }
 .eyebrow{display:inline-flex;align-items:center;gap:.55rem;font-size:.78rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:1.25rem}
 .eyebrow::before{content:"";width:26px;height:2px;background:var(--accent)}
 .hero .actions{display:flex;gap:.75rem;flex-wrap:wrap;margin-top:2rem}
@@ -109,10 +112,20 @@ form textarea{resize:vertical;min-height:120px}
 .notice.error{background:#fbeeee;border-color:#efc9c9;color:var(--danger)}
 
 /* give page */
-.pay-methods{display:grid;gap:1rem;grid-template-columns:1fr 1fr;margin:2rem 0}
-@media(max-width:640px){.pay-methods{grid-template-columns:1fr}}
-.pay-methods .card h3{font-size:1.05rem}
-.pay-methods .card p{margin:.25em 0;font-size:.95rem}
+.pay-methods{display:grid;gap:1.5rem;grid-template-columns:1fr 1fr;margin:2rem 0}
+@media(max-width:768px){.pay-methods{grid-template-columns:1fr}}
+.pay-methods .card h3{font-size:1.05rem; display: flex; align-items: center; gap: 8px;}
+.pay-methods .card p{margin:.25em 0; font-size:.95rem}
+.step-list { list-style: none; padding: 0; margin: 0; }
+.step-list li { display: flex; gap: .75rem; margin-bottom: .65rem; font-size: .95rem; }
+.step-list .step-num { flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: .8rem; display: flex; align-items: center; justify-content: center; }
+.account-box { background: var(--soft); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 1rem; margin-top: 1rem; }
+.account-row { display: flex; justify-content: space-between; gap: 1rem; padding: .4rem 0; border-bottom: 1px dashed var(--line-2); font-size: .95rem; }
+.account-row:last-child { border-bottom: none; }
+.account-row .k { color: var(--muted); font-size: .85rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.account-row .v { color: var(--ink); font-weight: 600; text-align: right; }
+.copy-btn { background: none; border: 1px solid var(--line-2); border-radius: 4px; padding: 2px 6px; font-size: .75rem; color: var(--muted); cursor: pointer; margin-left: 6px; }
+.copy-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
 
 /* receipt */
 .receipt{border:1px solid var(--line);border-radius:var(--radius);padding:2.25rem;background:var(--paper);box-shadow:var(--shadow)}
@@ -132,8 +145,10 @@ form textarea{resize:vertical;min-height:120px}
 .footer-bottom{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem;margin-top:2.5rem;padding-top:1.5rem;border-top:1px solid var(--line);font-size:.85rem}
 
 /* gallery */
-.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:1rem}
-.gallery figure{margin:0;border-radius:var(--radius-sm);overflow:hidden;background:var(--soft);aspect-ratio:4/3;display:grid;place-items:center;color:var(--muted);font-size:.85rem;border:1px solid var(--line)}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1rem}
+.gallery figure{margin:0;border-radius:var(--radius-sm);overflow:hidden;background:var(--soft);aspect-ratio:4/3;display:grid;place-items:center;color:var(--muted);font-size:.85rem;border:1px solid var(--line); box-shadow: var(--shadow-sm);}
+.gallery img { width: 100%; height: 100%; object-fit: cover; transition: transform .3s ease; }
+.gallery figure:hover img { transform: scale(1.05); }
 
 /* utility */
 .center{text-align:center}
@@ -224,7 +239,7 @@ function pageShell(title, bodyHtml) {
   return `<div class="prose">${bodyHtml}</div>`;
 }
 
-function heroHtml({ eyebrow, title, lede, actions = [] }) {
+function heroHtml({ eyebrow, title, lede, actions = [], image = '' }) {
   return `
     <section class="hero">
       <div class="wrap">
@@ -233,6 +248,7 @@ function heroHtml({ eyebrow, title, lede, actions = [] }) {
         ${lede ? `<p class="lede">${lede}</p>` : ''}
         ${actions.length ? `<div class="actions">${actions.map(a =>
           `<a class="btn ${a.ghost ? 'ghost' : ''}" href="${a.href}">${esc(a.label)}</a>`).join('')}</div>` : ''}
+        ${image ? `<div class="hero-banner"><img src="${image}" alt="ZAFES Students"></div>` : ''}
       </div>
     </section>`;
 }
@@ -259,6 +275,7 @@ views[''] = () => {
         { href: '#/give', label: 'Give now' },
         { href: '#/partner', label: 'Become a partner', ghost: true },
       ],
+      image: 'img2.jpeg' // The large group photo with the banner
     })}
     <section class="section">
       <div class="wrap">
@@ -410,7 +427,20 @@ views['reports'] = () => {
 
 views['gallery'] = () => {
   updateNavCurrent('gallery');
-  const ph = Array.from({ length: 8 }, (_, i) => `<figure>Photo ${i + 1}</figure>`).join('');
+  const images = [
+    { src: 'img1.jpeg', alt: 'ZAFES students standing together on campus' },
+    { src: 'img2.jpeg', alt: 'ZAFES students standing with banner' },
+    { src: 'img3.jpeg', alt: 'ZAFES leaders in Reimagining the Theology of Work shirts' },
+    { src: 'img4.jpeg', alt: 'ZAFES students studying together in a lecture hall' },
+    { src: 'img5.jpeg', alt: 'Two ZAFES leaders wearing green and white shirts' },
+    { src: 'img6.jpeg', alt: 'ZAFES members holding Purpose booklets' }
+  ];
+  const ph = images.map(img => `
+    <figure>
+      <img src="${img.src}" alt="${img.alt}" loading="lazy">
+    </figure>
+  `).join('');
+  
   return pageShell('Gallery', `
     <p class="eyebrow">Gallery</p>
     <h1>Life on campus.</h1>
@@ -428,12 +458,71 @@ views['give'] = () => {
     <p class="lede">Your gift supports student ministry on campuses across Zambia.</p>
 
     <div class="pay-methods">
-      <div class="card"><h3>Mobile money</h3><p><strong>MTN MoMo:</strong> 0977 000 000</p><p><strong>Airtel Money:</strong> 0966 000 000</p><p><strong>Name:</strong> ZAFES</p></div>
-      <div class="card"><h3>Bank transfer</h3><p><strong>Bank:</strong> Example Bank</p><p><strong>Branch:</strong> Lusaka</p><p><strong>Account:</strong> 0000 0000 0000</p><p><strong>Name:</strong> ZAFES</p></div>
+      <!-- Airtel Money -->
+      <div class="card">
+        <h3><span style="color:#e60000;font-weight:800">Airtel</span> Money</h3>
+        <p class="small muted" style="margin-bottom:1rem">Dial <strong>*115#</strong> and follow these steps:</p>
+        <ul class="step-list">
+          <li><span class="step-num">1</span> Select option <strong>4</strong> 'Make Payment'</li>
+          <li><span class="step-num">2</span> Select option <strong>6</strong> 'Goods & Services'</li>
+          <li><span class="step-num">3</span> Select <strong>1</strong> 'Enter Merchant Code'</li>
+          <li><span class="step-num">4</span> Enter Business Name: <strong>ZAFES</strong></li>
+          <li><span class="step-num">5</span> Enter Amount</li>
+          <li><span class="step-num">6</span> Enter Reference</li>
+          <li><span class="step-num">7</span> Enter PIN to confirm</li>
+        </ul>
+      </div>
+
+      <!-- MTN Mobile Money -->
+      <div class="card">
+        <h3><span style="color:#ffcc00;font-weight:800;text-shadow:0 0 1px #000">MTN</span> Mobile Money</h3>
+        <p class="small muted" style="margin-bottom:1rem">Send directly to our merchant number:</p>
+        <div class="account-box">
+          <div class="account-row">
+            <span class="k">Name</span>
+            <span class="v">Zambia Fellowship of Evangelical Students</span>
+          </div>
+          <div class="account-row">
+            <span class="k">Number</span>
+            <span class="v">0766715366 <button class="copy-btn" data-copy="0766715366">Copy</button></span>
+          </div>
+        </div>
+        <p class="small muted mt-2">Dial *303# and choose Send Money.</p>
+      </div>
+
+      <!-- Bank Transfer -->
+      <div class="card" style="grid-column: 1 / -1;">
+        <h3><i class="fas fa-university" style="color:var(--accent)"></i> ZANACO Bank Transfer</h3>
+        <p class="small muted" style="margin-bottom:1rem">You can also deposit directly into our bank account:</p>
+        <div class="account-box grid cols-2" style="gap:0 2rem; background:transparent; border:none; padding:0;">
+          <div class="account-row" style="flex-direction:column; align-items:flex-start; border:none; padding:0.25rem 0;">
+            <span class="k">Bank Name</span>
+            <span class="v" style="text-align:left;">ZANACO</span>
+          </div>
+          <div class="account-row" style="flex-direction:column; align-items:flex-start; border:none; padding:0.25rem 0;">
+            <span class="k">Account Name</span>
+            <span class="v" style="text-align:left;">Zambia Fellowship of Evangelical Students</span>
+          </div>
+          <div class="account-row" style="flex-direction:column; align-items:flex-start; border:none; padding:0.25rem 0;">
+            <span class="k">Account Number</span>
+            <span class="v" style="text-align:left;">1010580400139 <button class="copy-btn" data-copy="1010580400139">Copy</button></span>
+          </div>
+          <div class="account-row" style="flex-direction:column; align-items:flex-start; border:none; padding:0.25rem 0;">
+            <span class="k">Branch</span>
+            <span class="v" style="text-align:left;">Cairo Road Business Centre</span>
+          </div>
+          <div class="account-row" style="flex-direction:column; align-items:flex-start; border:none; padding:0.25rem 0;">
+            <span class="k">Swift Code</span>
+            <span class="v" style="text-align:left;">ZNCOZMLU <button class="copy-btn" data-copy="ZNCOZMLU">Copy</button></span>
+          </div>
+        </div>
+      </div>
     </div>
 
+    <hr>
+
     <h2>Record your gift</h2>
-    <p>After paying, enter the details below. We will confirm your payment and issue a receipt.</p>
+    <p>After making a payment using any of the methods above, enter the details below so we can confirm it and issue a receipt.</p>
 
     <form id="give-form" novalidate>
       <label>Full name<input name="name" required minlength="2" maxlength="120" autocomplete="name"></label>
@@ -446,8 +535,8 @@ views['give'] = () => {
         <label>Fund<select name="fund"><option>General fund</option><option>Student ministry</option><option>Bible study materials</option><option>Leadership training</option><option>Missions</option></select></label>
       </div>
       <div class="form-row">
-        <label>Payment method<select name="method"><option>MTN MoMo</option><option>Airtel Money</option><option>Zamtel</option><option>Bank transfer</option></select></label>
-        <label>Transaction ID (from your payment SMS)<input name="txn" required maxlength="60"></label>
+        <label>Payment method<select name="method"><option>Airtel Money</option><option>MTN MoMo</option><option>ZANACO Bank</option></select></label>
+        <label>Transaction ID / Reference<input name="txn" required maxlength="60" placeholder="e.g. MP240512.1234.A56789"></label>
       </div>
       <button class="btn" type="submit">Record my gift</button>
       <div id="give-result" class="notice hidden"></div>
@@ -551,6 +640,25 @@ function bindGiveForm() {
   const form = document.getElementById('give-form');
   const out = document.getElementById('give-result');
   if (!form) return;
+  
+  // Bind copy buttons for bank/mobile details
+  form.parentElement.querySelectorAll('.copy-btn').forEach(btn => {
+    btn.addEventListener('click', async (e) => {
+      e.preventDefault();
+      const text = btn.getAttribute('data-copy');
+      try {
+        await navigator.clipboard.writeText(text);
+        const original = btn.textContent;
+        btn.textContent = 'Copied!';
+        btn.style.background = 'var(--accent)';
+        btn.style.color = '#fff';
+        setTimeout(() => { btn.textContent = original; btn.style.background = ''; btn.style.color = ''; }, 2000);
+      } catch (err) {
+        alert('Could not copy text: ' + text);
+      }
+    });
+  });
+
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     out.classList.remove('hidden', 'error', 'success');
